@@ -78,6 +78,11 @@ jobs:
       - name: Install Trivy
         run: curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
 
+      - name: List all HIGH and CRITICAL issues (report only)
+        # Prints every HIGH/CRITICAL issue, including ones with no fix yet,
+        # so they stay visible in the log. --exit-code 0 means it never fails.
+        run: trivy image --severity HIGH,CRITICAL --exit-code 0 ${{ steps.meta.outputs.image }}
+
       - name: Scan image with Trivy
         # --ignore-unfixed: fail only on vulnerabilities that have a fix we can
         # install. Ones with no patch yet (Debian status "affected") are skipped.
