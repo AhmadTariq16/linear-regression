@@ -10,12 +10,12 @@ RUN uv sync --frozen --no-dev
 
 FROM python:3.13-slim
 # Install the Debian security fixes released since the base image was built,
-# and remove pip: the app runs from /app/.venv and never needs it, and the
-# packages pip bundles inside itself (urllib3, msgpack) get flagged by Trivy.
+# and upgrade pip: the pip in the base image bundles old copies of urllib3 and
+# msgpack inside itself, which Trivy flags. Newer pip bundles fixed versions.
 RUN apt-get update \
     && apt-get upgrade -y \
     && rm -rf /var/lib/apt/lists/* \
-    && python -m pip uninstall -y pip
+    && python -m pip install --no-cache-dir --upgrade pip
 WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
 COPY --from=builder /app/src /app/src

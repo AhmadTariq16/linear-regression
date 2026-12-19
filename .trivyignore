@@ -1,0 +1,7 @@
+# Trivy reads this file and skips the IDs listed here.
+
+# setuptools: Path Traversal in setuptools PackageIndex (fixed in setuptools 78.1.1).
+# Trivy finds "setuptools 70.3.0" in pip's own list of bundled packages
+# (pip/_vendor/bom.cdx.json). pip bundles only pkg_resources from setuptools,
+# not package_index.py where this bug is, so the vulnerable code is not in the image.
+CVE-2025-47273
