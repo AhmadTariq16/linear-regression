@@ -13,8 +13,10 @@ with Trivy, image publishing to Amazon ECR, and AWS infrastructure defined in Te
 - **CD: not implemented.** Nothing deploys or hosts the API; it runs locally only.
 - **AWS resources are currently torn down** to avoid storage costs. The ECR repository,
   its lifecycle policy and the push policy were destroyed; the OIDC provider and IAM
-  role remain (both free). Until they are recreated, the publish step on `main` fails.
-  To restore them, run `terraform apply` in `terraform/`.
+  role remain (both free). While they are down, publishing is switched off: the
+  repository variable `PUBLISH_TO_ECR` is unset, so `main` still tests, builds and
+  scans the image but skips the push. To restore publishing, run `terraform apply` in
+  `terraform/`, then set `PUBLISH_TO_ECR` to `true`.
 
 ## Features
 
@@ -110,8 +112,9 @@ The GitHub Actions workflow runs on every pull request and every push to `main`:
    image, including those with no fix released yet. This step never fails the build.
 4. **Security gate:** Trivy fails the build if any HIGH or CRITICAL vulnerability has a
    fix available (`--ignore-unfixed`).
-5. **Publish (push to `main` only):** assumes the AWS role through OIDC, logs in to ECR
-   and pushes the image tagged `sha-<short commit SHA>`.
+5. **Publish (push to `main` only, when `PUBLISH_TO_ECR` is `true`):** assumes the AWS
+   role through OIDC, logs in to ECR and pushes the image tagged
+   `sha-<short commit SHA>`.
 
 On pull requests the image is built and scanned but not pushed, so security issues are
 caught before merging. The `Jenkinsfile` mirrors the same test, build, scan and push
@@ -129,4 +132,5 @@ The Terraform configuration in `terraform/` creates:
   repository can assume, with permission to push images to that repository.
 
 The workflow reads the role ARN, region and repository name from the repository
-variables `AWS_ROLE_ARN`, `AWS_REGION` and `ECR_REPOSITORY`.
+variables `AWS_ROLE_ARN`, `AWS_REGION` and `ECR_REPOSITORY`. Publishing runs only when
+the repository variable `PUBLISH_TO_ECR` is set to `true`.

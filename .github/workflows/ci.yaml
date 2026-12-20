@@ -34,8 +34,10 @@ jobs:
       contents: read
     env:
       # The image is built and scanned on every PR and push, so a scan failure
-      # shows up before merge. Only a push to main logs in to AWS and pushes.
-      PUSH_TO_ECR: ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' }}
+      # shows up before merge. Only a push to main logs in to AWS and pushes,
+      # and only when the repository variable PUBLISH_TO_ECR is "true". Leave it
+      # unset while the ECR resources are torn down, so main stays green.
+      PUSH_TO_ECR: ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' && vars.PUBLISH_TO_ECR == 'true' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
