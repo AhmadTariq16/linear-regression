@@ -7,6 +7,15 @@ simple, so the focus stays on the delivery pipeline around it: dependency manage
 with uv, a two-stage Docker build, automated tests, container vulnerability scanning
 with Trivy, image publishing to Amazon ECR, and AWS infrastructure defined in Terraform.
 
+## Project status
+
+- **CI: complete.** Tests, image build, Trivy scanning and publishing to ECR all work.
+- **CD: not implemented.** Nothing deploys or hosts the API; it runs locally only.
+- **AWS resources are currently torn down** to avoid storage costs. The ECR repository,
+  its lifecycle policy and the push policy were destroyed; the OIDC provider and IAM
+  role remain (both free). Until they are recreated, the publish step on `main` fails.
+  To restore them, run `terraform apply` in `terraform/`.
+
 ## Features
 
 - **Training job:** fits a linear regression model on `data/train.csv`, evaluates it on
@@ -59,6 +68,9 @@ docker compose up --build
 The `train` service runs first and writes the model to `./models`. The `serve` service
 starts once training has finished and exposes the API on port 8000.
 
+Keep `--build`: without it, Compose reuses any image it built earlier, even if the
+code has changed since.
+
 ## API
 
 | Method | Endpoint | Description |
@@ -84,7 +96,11 @@ The `Dockerfile` follows uv's Docker guidance:
    updates, removes pip (the application runs from the uv-built virtual environment and
    does not need it), and copies in `/app/.venv` and `/app/src`.
 
-## CI/CD pipeline
+The image does not contain a trained model (`models/` is in `.dockerignore`). Locally,
+Docker Compose shares `./models` between the `train` and `serve` containers. A cloud
+deployment would need to bake the model into the image or load it from storage.
+
+## CI pipeline
 
 The GitHub Actions workflow runs on every pull request and every push to `main`:
 
