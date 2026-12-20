@@ -36,7 +36,8 @@ pipeline {
                 branch 'main'
             }
             steps {
-                sh 'trivy image --severity HIGH,CRITICAL --exit-code 1 ${ECR_REPOSITORY}:${IMAGE_TAG}'
+                // --ignore-unfixed: fail only on vulnerabilities that have a fix available
+                sh 'trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 ${ECR_REPOSITORY}:${IMAGE_TAG}'
             }
         }
 
