@@ -30,6 +30,18 @@ pipeline {
             }
         }
 
+        stage('Report') {
+            // Maps to: "List all HIGH and CRITICAL issues (report only)" step
+            when {
+                branch 'main'
+            }
+            steps {
+                // Lists every HIGH/CRITICAL issue, including ones with no fix yet.
+                // --exit-code 0 means this stage never fails the build.
+                sh 'trivy image --severity HIGH,CRITICAL --exit-code 0 ${ECR_REPOSITORY}:${IMAGE_TAG}'
+            }
+        }
+
         stage('Scan') {
             // Maps to: "Scan image with Trivy" step
             when {
